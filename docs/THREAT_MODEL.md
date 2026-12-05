@@ -116,6 +116,10 @@ screenshot. Prefer `run`.
 Backups are `0600` and the command tells you to delete them, but until you do, the
 plaintext secrets still exist on disk.
 
+Migration detects assignments by keywords in their variable names, regardless
+of case. Review the candidates with `scan-env` before using `import-env --yes`,
+since a keyword match alone cannot tell whether a value is a secret.
+
 ## Known correctness bugs with security impact
 
 

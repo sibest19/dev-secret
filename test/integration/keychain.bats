@@ -136,6 +136,8 @@ teardown() {
 	cat >"$HOME/.zshrc" <<'EOF'
 export PATH="$HOME/bin:$PATH"
 export GITHUB_TOKEN="ghp_from_rc"
+TOKEN=bare_placeholder
+client_token=lowercase_placeholder
 export NPM_TOKEN=$(gh auth token)
 EOF
 	run "$DEV_SECRET_BIN" import-env --yes "$HOME/.zshrc"
@@ -144,9 +146,16 @@ EOF
 	run "$DEV_SECRET_BIN" get GITHUB_TOKEN
 	[ "$output" = "ghp_from_rc" ]
 
+	run "$DEV_SECRET_BIN" get TOKEN
+	[ "$output" = "bare_placeholder" ]
+	run "$DEV_SECRET_BIN" get client_token
+	[ "$output" = "lowercase_placeholder" ]
+
 	run cat "$HOME/.zshrc"
 	[[ "$output" != *"ghp_from_rc"* ]]
 	[[ "$output" == *"# dev-secret imported GITHUB_TOKEN"* ]]
+	[[ "$output" == *"# dev-secret imported TOKEN"* ]]
+	[[ "$output" == *"# dev-secret imported client_token"* ]]
 	[[ "$output" == *'export NPM_TOKEN=$(gh auth token)'* ]]
 	[[ "$output" == *'export PATH="$HOME/bin:$PATH"'* ]]
 
