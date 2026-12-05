@@ -6,6 +6,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- The installer used to suggest `dev-secret init` after every install. It now
+  shows that hint only when the configured keychain file is missing
+  ([#25](https://github.com/sibest19/dev-secret/issues/25)).
+
 ## [0.5.0] - 2026-11-28
 
 ### Changed
