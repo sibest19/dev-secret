@@ -9,8 +9,8 @@ IFS=$'\n\t'
 SCRIPT_NAME="dev-secret"
 # The release this installer installs, and the SHA256 of its dev-secret asset.
 # Both are pinned by `make update-hash` and checked by `make check-hash`.
-VERSION="0.4.0"
-EXPECTED_SHA256="f5aadc082f4b4ed63f35345168f117a2dca790a3e9f42da0db7fb4b44aad154a"
+VERSION="0.5.0"
+EXPECTED_SHA256="3f9ad76e3b57b084f2b35921b9918ec9954576cb3a0d90e6b083c47fb480f3bc"
 SCRIPT_DOWNLOAD_URL="https://github.com/sibest19/dev-secret/releases/download/v$VERSION/dev-secret"
 INSTALL_DIR="${DEV_SECRET_INSTALL_DIR:-$HOME/.local/bin}"
 TARGET="$INSTALL_DIR/$SCRIPT_NAME"
