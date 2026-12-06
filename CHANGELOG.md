@@ -6,6 +6,13 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- `scan-env` and `import-env` now find assignments whose names are exactly
+  `TOKEN`, `SECRET`, `PASSWORD`, `PASS`, or `KEY`. Both commands also recognize
+  these keywords in lowercase and mixed-case names such as `github_token`
+  ([#3](https://github.com/sibest19/dev-secret/issues/3)).
+
 ## [0.5.0] - 2026-11-28
 
 ### Changed

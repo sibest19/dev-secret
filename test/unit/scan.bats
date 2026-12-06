@@ -51,6 +51,30 @@ EOF
 	[ -z "$output" ]
 }
 
+@test "scan-env detects bare keywords and mixed-case secret names (#3)" {
+	cat >"$RC" <<'EOF'
+TOKEN=placeholder
+export PASSWORD=placeholder
+SECRET=placeholder
+KEY=placeholder
+PASS=placeholder
+github_token=placeholder
+Client_Secret=$(printf placeholder)
+1TOKEN=ignored
+OTHER=TOKEN
+EOF
+	run "$DEV_SECRET_BIN" scan-env "$RC"
+	[ "$status" -eq 0 ]
+	[ "${lines[0]}" = "$RC:1:TOKEN:plaintext" ]
+	[ "${lines[1]}" = "$RC:2:PASSWORD:plaintext" ]
+	[ "${lines[2]}" = "$RC:3:SECRET:plaintext" ]
+	[ "${lines[3]}" = "$RC:4:KEY:plaintext" ]
+	[ "${lines[4]}" = "$RC:5:PASS:plaintext" ]
+	[ "${lines[5]}" = "$RC:6:github_token:plaintext" ]
+	[[ "${lines[6]}" == "$RC:7:Client_Secret:dynamic "* ]]
+	[ "${#lines[@]}" -eq 7 ]
+}
+
 @test "scan_file handles a last line without trailing newline" {
 	printf 'export GITHUB_TOKEN=abc' >"$RC"
 	run call_fn scan_file "$RC"
