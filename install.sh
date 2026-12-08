@@ -59,4 +59,10 @@ case ":$PATH:" in
 esac
 
 "$TARGET" doctor || true
-say "Run: $SCRIPT_NAME init"
+
+# Match dev-secret's keychain path and existence check.
+keychain_name="${DEV_SECRET_KEYCHAIN_NAME:-dev-secrets}"
+keychain_path="${DEV_SECRET_KEYCHAIN_PATH:-$HOME/Library/Keychains/$keychain_name.keychain-db}"
+if [[ ! -f "$keychain_path" ]]; then
+	say "Run: $SCRIPT_NAME init"
+fi
