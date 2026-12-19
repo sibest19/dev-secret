@@ -134,11 +134,32 @@ choose their own names, so treat this as information, not proof: once unlocked,
 the whole keychain stays open for up to an hour.
 
 The prompt has room for about 40 characters of a command. For `run`, a
-`dev-secret` panel opens below the prompt with the rest: the program that asked,
-every secret name, and the whole command, one quoted argument at a time, with
-invisible characters written as escapes such as `\n` or `\u{202E}`. The panel
-only informs: you approve or cancel in the macOS prompt, and the panel closes
-with it. On a screen too small to fit both, only the prompt is shown.
+`dev-secret` panel opens directly below the prompt with the whole request, each
+part under its own heading:
+
+- the program that asked, when there is one;
+- every secret name, and how many there are;
+- the command, one quoted argument per line in a monospaced font, with
+  invisible characters written as escapes such as `\n` or `\u{202E}` and marked
+  so they stand out;
+- the working directory the command will run in;
+- the processes above `dev-secret`, shells included, with their PIDs: at most
+  10, marked incomplete when the list is cut short.
+
+A notice in the panel says that approving unlocks the whole keychain, not only
+the secrets listed. The panel is as tall as its content and scrolls only when a
+long request does not fit. On macOS 26 and later it uses Liquid Glass; on older
+systems, or with Reduce Transparency on, it is a plain window. The panel only
+informs: you approve or cancel in the macOS prompt, and the panel closes with
+it.
+
+When the panel cannot be shown, for example when there is no room on screen,
+`dev-secret` prints one line on stderr saying so and why. The prompt still
+appears and decides as usual:
+
+```text
+Touch ID: request details panel not shown (no room on screen).
+```
 
 Touch ID requests from `dev-secret` take turns. A second request waits, without
 showing anything, until the first prompt is gone, so a panel is never next to

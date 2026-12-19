@@ -6,6 +6,19 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- The panel below the Touch ID prompt for `run` showed the request as one block
+  of plain text in a fixed-size window, at a position guessed from the centre of
+  the screen, and was left out without a word when it did not fit. It now shows
+  the program that asked, the secret names, the command one argument per line,
+  the working directory and the chain of processes that led to the request,
+  each under its own heading, with a notice that approving unlocks the whole
+  keychain. Escaped invisible characters stand out from the text around them.
+  The panel sits directly below the prompt, is as tall as its content, and uses
+  Liquid Glass on macOS 26 and later. When it cannot be shown, `dev-secret` now
+  prints one line on stderr saying so.
+
 ### Fixed
 
 - The installer used to suggest `dev-secret init` after every install. It now
