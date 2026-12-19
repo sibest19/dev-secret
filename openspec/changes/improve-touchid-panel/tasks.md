@@ -154,7 +154,7 @@ in CI or on Linux.
   - DS-3: the snippet now also uses the CoreGraphics window list.
 
   Verify that the text matches the implemented behaviour.
-- [ ] 5.2 Update the README Touch ID section and `man/dev-secret.1` to describe
+- [x] 5.2 Update the README Touch ID section and `man/dev-secret.1` to describe
   the new sections, the scope notice, the placement below the prompt, the
   Liquid Glass look on macOS 26 and later (plain style otherwise) and the
   stderr line when the panel is skipped. Remove "On a screen too small to fit
@@ -162,7 +162,7 @@ in CI or on Linux.
   both against the spec.
 - [x] 5.3 Add a `CHANGELOG.md` entry under Unreleased → Changed. Verify that it
   follows the existing Keep a Changelog style.
-- [ ] 5.4 Run `make update-hash`, then `make check`. Verify that `make check`
+- [x] 5.4 Run `make update-hash`, then `make check`. Verify that `make check`
   passes locally on macOS and in CI.
 
 ## 6. Integration check (Mac)
@@ -170,7 +170,7 @@ in CI or on Linux.
 - [x] 6.1 **(Mac)** Repeat the timing from 1.2 on the same Mac. Verify that
   the before and after medians are both in the PR description. Flag any
   increase above 15% for review before merging.
-- [ ] 6.2 **(Mac)** End-to-end: from an agent session (for example `claude`),
+- [x] 6.2 **(Mac)** End-to-end: from an agent session (for example `claude`),
   run `dev-secret run GITHUB_TOKEN -- printenv GITHUB_TOKEN | wc -c` against a
   throwaway keychain. Verify that the panel shows all sections correctly
   placed, approving runs the command, and cancelling stops it with no password
