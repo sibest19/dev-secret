@@ -77,7 +77,11 @@ teardown() {
 		/bin/sh -c "$script" sh "" "two words" 'quo"te' "$(printf 'line\nfeed')"
 	[ "$status" -eq 0 ]
 	[ "$output" = "$(printf 'tok|4||two words|quo"te|line\nfeed|')" ]
-	printf '%s\0' claude 1 GITHUB_TOKEN /bin/sh -c "$script" sh "" "two words" 'quo"te' \
+	# The first chain PID is dev-secret's real parent; the ps stub fakes the rest.
+	local sent=() field
+	while IFS= read -r -d '' field; do sent+=("$field"); done <"$BATS_TEST_TMPDIR/touchid.details"
+	printf '%s\0' claude "$PWD" 1 2 "${sent[4]}" zsh 900001 claude 1 GITHUB_TOKEN \
+		/bin/sh -c "$script" sh "" "two words" 'quo"te' \
 		"$(printf 'line\nfeed')" >"$BATS_TEST_TMPDIR/expected.details"
 	cmp "$BATS_TEST_TMPDIR/expected.details" "$BATS_TEST_TMPDIR/touchid.details"
 	[[ "$stderr" != *"two words"* ]]

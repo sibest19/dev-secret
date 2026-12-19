@@ -59,10 +59,10 @@ in CI or on Linux.
 
 ## 3. Swift: parse and render the panel
 
-- [ ] 3.1 Update `readDetails` to parse the new format and reject any count
+- [x] 3.1 Update `readDetails` to parse the new format and reject any count
   mismatch. Verify on a Mac with a throwaway harness: feed valid, truncated and
   over-counted inputs on FD 3. Only the valid one yields details.
-- [ ] 3.2 Change `displayField` to return styled pieces (ordinary text or
+- [x] 3.2 Change `displayField` to return styled pieces (ordinary text or
   escape) with the current escaping rules unchanged. Verify on a Mac with a
   harness on these inputs:
   - U+202E;
@@ -73,7 +73,7 @@ in CI or on Linux.
   - `café ✓`.
   Each gives the same escaped text as today, with escape pieces marked and
   literal backslashes not marked.
-- [ ] 3.3 Build the attributed panel text (design decision 4):
+- [x] 3.3 Build the attributed panel text (design decision 4):
   - the scope notice;
   - headed sections in spec order, with the requester left out when it is
     empty;
@@ -87,7 +87,7 @@ in CI or on Linux.
   dark mode, and checking every spec scenario under "labelled sections",
   "one argument per line", "escaped and visibly marked", "working directory",
   "process chain" and "scope of an approval".
-- [ ] 3.4 Size the panel from the measured text height, clamped between 176 pt
+- [x] 3.4 Size the panel from the measured text height, clamped between 176 pt
   and the space below the prompt (design decision 5). Verify **(Mac)** with:
   - a one-secret `run -- true`: no scroll bar, the panel no taller than its
     content;
@@ -103,7 +103,7 @@ in CI or on Linux.
   - the same holds against an SDK older than macOS 26 (from spike 1.3), with
     the plain style shown;
   - Reduce Transparency on gives the plain style.
-- [ ] 3.7 Build the glass window frame (design decision 9): full-size content,
+- [x] 3.7 Build the glass window frame (design decision 9): full-size content,
   transparent hidden title bar, no window buttons, clear background with a
   shadow, and `NSGlassEffectView` as the content view. Focus behaviour is
   unchanged. Verify **(Mac)** on macOS 27 that the panel shows glass with
@@ -139,7 +139,7 @@ in CI or on Linux.
   - with a deliberately malformed pipe, it appears with `request details
     unreadable`;
   - the line never contains request fields.
-- [ ] 4.3 Confirm that interruption and teardown still work with the polling
+- [x] 4.3 Confirm that interruption and teardown still work with the polling
   in place. Verify **(Mac)** that Ctrl-C during the 1 s placement window closes
   the panel, ends the request with status 1 and does not ask for the password.
   Verify that `make test-integration` passes.
