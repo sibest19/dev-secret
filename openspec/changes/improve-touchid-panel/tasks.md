@@ -146,7 +146,7 @@ in CI or on Linux.
 
 ## 5. Docs, security notes and release bookkeeping
 
-- [ ] 5.1 Update `docs/THREAT_MODEL.md`:
+- [x] 5.1 Update `docs/THREAT_MODEL.md`:
   - DS-1: the panel now shows the working directory and process chain; process
     names are self-chosen and only information; another process can pull the
     panel's position (design risk); the native look does not make it part of
@@ -160,14 +160,14 @@ in CI or on Linux.
   stderr line when the panel is skipped. Remove "On a screen too small to fit
   both, only the prompt is shown" in favour of the new note. Verify by reading
   both against the spec.
-- [ ] 5.3 Add a `CHANGELOG.md` entry under Unreleased → Changed. Verify that it
+- [x] 5.3 Add a `CHANGELOG.md` entry under Unreleased → Changed. Verify that it
   follows the existing Keep a Changelog style.
 - [ ] 5.4 Run `make update-hash`, then `make check`. Verify that `make check`
   passes locally on macOS and in CI.
 
 ## 6. Integration check (Mac)
 
-- [ ] 6.1 **(Mac)** Repeat the timing from 1.2 on the same Mac. Verify that
+- [x] 6.1 **(Mac)** Repeat the timing from 1.2 on the same Mac. Verify that
   the before and after medians are both in the PR description. Flag any
   increase above 15% for review before merging.
 - [ ] 6.2 **(Mac)** End-to-end: from an agent session (for example `claude`),

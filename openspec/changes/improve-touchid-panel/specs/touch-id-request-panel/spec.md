@@ -178,11 +178,11 @@ copy the layout of the system authentication prompt.
 - **THEN** its header names `dev-secret` and tells the person to respond in the macOS prompt, and no fingerprint symbol appears
 
 ### Requirement: Styling never prevents Touch ID
-How the panel looks SHALL NOT affect whether the Touch ID request can run. If
-the installed SDK or the running system lacks the APIs the native look needs,
-the snippet SHALL still compile and run, and the panel SHALL use the plain
-style.
+How the panel looks SHALL NOT affect whether the Touch ID request can run.
+Whatever SDK the snippet is compiled against, it SHALL compile and run. The
+style SHALL be chosen at runtime from what the running system provides, and
+the panel SHALL use the plain style when the native look is not available.
 
 #### Scenario: Older Command Line Tools on macOS 27
 - **WHEN** `swift` compiles against an SDK older than macOS 26 on a Mac running macOS 27
-- **THEN** the Touch ID prompt appears and decides as usual, and the panel uses the plain style
+- **THEN** the snippet compiles, the Touch ID prompt appears and decides as usual, and the panel's style is chosen from what macOS 27 provides at runtime

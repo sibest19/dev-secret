@@ -99,3 +99,35 @@ This last case is exactly the failure the runtime lookup avoids.
   consent dialog on top of the Touch ID prompt.
 - Plain `xcrun --show-sdk-path` on this Mac points at a Command Line Tools SDK
   path that does not exist. Do not rely on it.
+
+## 6.1 After the change
+
+The Mac child measured this on the same Mac after the Swift side landed
+(`23ce05b`), the same way as 1.2, with five runs, alternating the new snippet
+with the baseline:
+
+| Snippet | Median |
+| --- | --- |
+| New | 0.85 s |
+| Baseline, re-measured | 0.69 s |
+
+That is +0.16 s (+24%), above the 15% review flag. The maintainer reviewed it
+and accepted it on 2026-12-19: the real fix is DS-3's planned prebuilt helper.
+About 70 ms is typechecking. The rest grows with the amount of code, and no
+single expression is slow.
+
+## Checks left untested (maintainer's decision, 2026-12-19)
+
+These are listed in the PR as known gaps, to check during review:
+
+- **3.5:** VoiceOver.
+- **3.6:** Reduce Transparency, and a real pre-26 SDK. The 26.5 SDK typecheck
+  targeting macOS 14 passed.
+- **3.8:** the plain style on screen. It only appears with Reduce Transparency
+  on.
+- **3.9:** legibility screenshots in light, dark and plain, with Increase
+  Contrast, over a busy wallpaper.
+- **4.1:** a second display. The main display passed, and so did the fallback
+  with the owner match broken.
+- **4.2:** the SSH, `no room on screen` and `could not open a window` reasons.
+  `request details unreadable` passed.
