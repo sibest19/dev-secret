@@ -61,19 +61,35 @@ running as you can show an identical Touch ID dialog with any text. The text
 helps you decide; it does not prove what will happen, and approving unlocks the
 whole keychain, not only the secrets named.
 
-For `run`, a panel below the prompt shows the whole command, the requester and
-the secret names ([#39](https://github.com/sibest19/dev-secret/issues/39)). The
-same limits apply to it:
+For `run`, a panel below the prompt shows the requester, the secret names, the
+whole command, the working directory and the chain of processes that led to the
+request ([#39](https://github.com/sibest19/dev-secret/issues/39)). The same
+limits apply to it:
 
 - It is a `dev-secret` window, not part of the macOS prompt. Any process running
-  as you can open a window that looks the same.
+  as you can open a window that looks the same. On macOS 26 and later the panel
+  uses Liquid Glass and looks native, with a header naming `dev-secret`. Looking
+  native does not make it part of the macOS prompt.
+- The process chain lists the ancestors of `dev-secret`, shells included, with
+  their PIDs: at most 10, marked incomplete when the list is cut short. Each
+  name is chosen by the process itself, so like the requester the chain is
+  information, not proof.
+- To sit below the prompt, the panel looks for the prompt's window in the macOS
+  window list by the name of the process that owns it. Another process running
+  as you can open a window with a matching owner name and move where the panel
+  sits. That changes only its position: the panel decides nothing, and approval
+  stays in the macOS prompt.
+- A fixed notice in the panel says that approving unlocks the whole keychain,
+  not only the secrets listed.
 - `dev-secret` requests take turns through a lock file in your per-user
   temporary directory, so a panel is not shown next to another `dev-secret`
   prompt. Other applications and older versions of `dev-secret` do not take
   part: their prompts can still appear while a panel is open.
-- The command's arguments are shown on screen while the prompt is open. They
-  are sent to the panel on a pipe and are not written to a file, the terminal
-  or a command line. Secret values are never read for the panel.
+- The command's arguments, the working directory and the process chain are shown
+  on screen while the prompt is open, so user names and project paths can be
+  seen by anyone looking at the screen. They are sent to the panel on a pipe and
+  are not written to a file, the terminal or a command line. Secret values are
+  never read for the panel.
 
 Only "Touch ID cannot be used" (no sensor or fingerprints, a lockout, or no
 `swift`) falls back to the keychain password. A cancelled or interrupted
@@ -103,7 +119,13 @@ the target keychain and compared.
 
 `touchid_authenticate` pipes Swift source to the first `swift` found on `PATH` on
 every unlock. That is slow, needs the Xcode Command Line Tools, and trusts `PATH`.
-The source also loads AppKit, to draw the panel that shows `run` requests.
+The source also loads AppKit, to draw the panel that shows `run` requests, and
+reads the CoreGraphics window list, to place the panel below the prompt. On
+macOS 26 and later it uses Liquid Glass, looked up at runtime so the source
+still compiles against an older SDK; when the lookup fails, the panel uses a
+plain window instead. The larger source adds to the compile time on every
+unlock. **TODO (maintainer): fill in the measured numbers.** On the same Mac,
+compiling the source and checking Touch ID now takes about X s, up from 0.72 s.
 Planned fix: a small prebuilt helper, built by the Homebrew formula.
 
 ### DS-4: `get` prints secrets to the terminal
