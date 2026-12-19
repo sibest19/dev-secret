@@ -169,24 +169,108 @@ assert_reason() {
 # The panel below the prompt shows the whole request (#39). dev-secret sends it
 # to the Touch ID snippet on its own pipe; the stub saves what arrives.
 
+# sent_parent_pid: the first PID in the process chain dev-secret sent. It is
+# dev-secret's real parent, which the ps stub answers for; the PIDs after it are
+# the stub's fake ones, from 900001.
+sent_parent_pid() {
+	local sent=() field
+	while IFS= read -r -d '' field; do
+		sent+=("$field")
+	done <"$BATS_TEST_TMPDIR/touchid.details"
+	[[ "${sent[4]}" =~ ^[0-9]+$ ]] && ((sent[4] > 1 && sent[4] < 900000))
+	printf '%s' "${sent[4]}"
+}
+
+assert_details() {
+	cmp "$BATS_TEST_TMPDIR/expected.details" "$BATS_TEST_TMPDIR/touchid.details"
+}
+
 @test "run sends the requester, every name and the whole command for the panel (#39)" {
-	local long="--message=this argument is far longer than the forty characters the prompt keeps"
+	local long="--message=this argument is far longer than the forty characters the prompt keeps" parent
 	with_cancelled_touchid "/bin/zsh:claude" run GITHUB_TOKEN NPM_TOKEN -- \
 		deploy "" "two words" 'quo"te' 'back\slash' "$(printf 'line\nfeed')" "café ✓" "$long"
 
-	printf '%s\0' claude 2 GITHUB_TOKEN NPM_TOKEN \
+	parent="$(sent_parent_pid)"
+	printf '%s\0' claude "$PWD" 1 2 "$parent" zsh 900001 claude 2 GITHUB_TOKEN NPM_TOKEN \
 		deploy "" "two words" 'quo"te' 'back\slash' "$(printf 'line\nfeed')" "café ✓" "$long" \
 		>"$BATS_TEST_TMPDIR/expected.details"
-	cmp "$BATS_TEST_TMPDIR/expected.details" "$BATS_TEST_TMPDIR/touchid.details"
+	assert_details
 
 	# The terminal keeps the short form only.
 	[[ "$output" != *"forty characters"* ]]
 }
 
 @test "run sends an empty requester when there is none (#39)" {
+	local parent
 	with_cancelled_touchid "/bin/zsh" run GITHUB_TOKEN -- true
-	printf '%s\0' "" 1 GITHUB_TOKEN true >"$BATS_TEST_TMPDIR/expected.details"
-	cmp "$BATS_TEST_TMPDIR/expected.details" "$BATS_TEST_TMPDIR/touchid.details"
+	parent="$(sent_parent_pid)"
+	printf '%s\0' "" "$PWD" 1 1 "$parent" zsh 1 GITHUB_TOKEN true >"$BATS_TEST_TMPDIR/expected.details"
+	assert_details
+}
+
+@test "run sends every process up to PID 1, shells included, for the panel" {
+	local parent
+	with_cancelled_touchid "-zsh:claude:/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal" \
+		run GITHUB_TOKEN -- true
+	parent="$(sent_parent_pid)"
+	printf '%s\0' claude "$PWD" 1 3 "$parent" zsh 900001 claude 900002 Terminal 1 GITHUB_TOKEN true \
+		>"$BATS_TEST_TMPDIR/expected.details"
+	assert_details
+}
+
+@test "run sends at most 10 processes and marks a longer chain incomplete" {
+	local parent i
+	with_cancelled_touchid "p1:p2:p3:p4:p5:p6:p7:p8:p9:p10:p11:p12" run GITHUB_TOKEN -- true
+	parent="$(sent_parent_pid)"
+	{
+		printf '%s\0' p1 "$PWD" 0 10 "$parent" p1
+		for ((i = 1; i < 10; i++)); do
+			printf '%s\0' $((900000 + i)) "p$((i + 1))"
+		done
+		printf '%s\0' 1 GITHUB_TOKEN true
+	} >"$BATS_TEST_TMPDIR/expected.details"
+	assert_details
+}
+
+@test "run sends the processes read so far and marks the chain incomplete when ps fails" {
+	local parent
+	with_cancelled_touchid "/bin/zsh:claude::Terminal" run GITHUB_TOKEN -- true
+	parent="$(sent_parent_pid)"
+	printf '%s\0' claude "$PWD" 0 2 "$parent" zsh 900001 claude 1 GITHUB_TOKEN true \
+		>"$BATS_TEST_TMPDIR/expected.details"
+	assert_details
+
+	with_cancelled_touchid "" run GITHUB_TOKEN -- true
+	printf '%s\0' "" "$PWD" 0 0 1 GITHUB_TOKEN true >"$BATS_TEST_TMPDIR/expected.details"
+	assert_details
+}
+
+@test "run sends a working directory with newlines in its name byte for byte" {
+	local dir parent
+	dir="$BATS_TEST_TMPDIR/$(printf 'new\nline\nx')"
+	dir="${dir%x}"
+	mkdir "$dir"
+	cd "$dir"
+	with_cancelled_touchid "/bin/zsh:claude" run GITHUB_TOKEN -- true
+	parent="$(sent_parent_pid)"
+	printf '%s\0' claude "$dir" 1 2 "$parent" zsh 900001 claude 1 GITHUB_TOKEN true \
+		>"$BATS_TEST_TMPDIR/expected.details"
+	assert_details
+}
+
+@test "run shows the working directory and process chain only in the panel" {
+	mkdir "$BATS_TEST_TMPDIR/panel-only-dir"
+	cd "$BATS_TEST_TMPDIR/panel-only-dir"
+	with_cancelled_touchid "/bin/zsh:claude:/Applications/PanelOnly.app/Contents/MacOS/PanelOnly" \
+		run GITHUB_TOKEN -- true
+	[[ "$(tr '\0' '\n' <"$BATS_TEST_TMPDIR/touchid.details")" == *panel-only-dir*900002*PanelOnly* ]]
+
+	# The terminal gets the one-line reason and the result, nothing more.
+	[ "$output" = "$(printf '%s\n' 'Touch ID: let claude run "true" with GITHUB_TOKEN from dev-secret' \
+		'Error: Touch ID authentication failed or was cancelled.')" ]
+	[[ "$output" != *panel-only-dir* ]]
+	[[ "$output" != *PanelOnly* ]]
+	[[ "$output" != *9000* ]]
 }
 
 @test "only run sends details for the panel (#39)" {
