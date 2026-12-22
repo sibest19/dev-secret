@@ -6,6 +6,13 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- Coding agents had no instructions for `dev-secret` in this repository. An agent
+  skill now tells them how to use secrets without asking for, printing or
+  storing their values: `npx skills add sibest19/dev-secret`
+  ([#49](https://github.com/sibest19/dev-secret/issues/49)).
+
 ### Fixed
 
 - The installer used to suggest `dev-secret init` after every install. It now
