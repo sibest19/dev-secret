@@ -150,6 +150,16 @@ asks for the keychain password instead. Enter your Mac password once (for
 example, lock and unlock the screen) to re-enable Touch ID; `dev-secret doctor`
 shows the current state.
 
+## AI coding agents
+
+The [dev-secret skill](skills/dev-secret/SKILL.md) teaches coding agents to use
+secrets through `dev-secret` without asking for, printing or storing their
+values. It does not install `dev-secret` itself. Add it with:
+
+```sh
+npx skills add sibest19/dev-secret
+```
+
 ## Defaults file
 
 `~/.config/dev-secret/defaults` lists one secret name per line. Install a team

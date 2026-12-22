@@ -84,6 +84,7 @@ make audit-actions     # after changing .github/workflows/
 | `test/stubs/` | stub commands put on `PATH` by the tests |
 | `test/test_helper.bash` | temporary `HOME`, `call_fn` for internal functions |
 | `scripts/check-bash32` | rejects bash 4+ syntax |
+| `skills/dev-secret/` | agent skill for people who use the tool; keep it in step with the commands |
 | `completions/`, `man/` | shell completions and the man page |
 | `install.sh` | curl installer, published with each release; pins the version and hash of `bin/dev-secret` |
 | `packaging/homebrew/` | Homebrew formula template |
